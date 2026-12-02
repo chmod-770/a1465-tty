@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-#
-# Script para alterar a intensidade da luz da tela
 
-USAGE_MSG="Usage:\n\t$0 +|-"
+set -euo pipefail
+
+USAGE_MSG="Usage:\n\t$0 [ + | - ] | [ -12% | +34% ]"
 
 function usage() {
 	echo -e "${USAGE_MSG}"
@@ -12,12 +12,6 @@ function usage() {
 if [ $# -ne 1 ]; then
 	usage
 fi
-
-if [ ! -x brightnessctl ]; then 
-	echo "brightnessctl esta inacecivel, saido.."
-	exit 1
-fi
-
 
 value=""
 
