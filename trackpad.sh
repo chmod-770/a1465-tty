@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# codigin para des/habilitar o trackpad
-# durante o uso no tmux pode atrapalhar
-# obs: esse precisa de sudo pra rodar
+
+set -euo pipefail 
 
 USAGE_MSG="Usage:\n\t $0 +|-"
 function usage() {
@@ -21,19 +20,33 @@ case "$1" in
 	*) usage;;
 esac
 
-trackpad_id=""
+trackid_file="/tmp/trackpad_id.txt"
 bus_path="/sys/bus/usb/drivers/bcm5974"
 
-for f in $( ls ${bus_path} ); do
-	if [[ "$f" =~ ^[0-9][-][0-9] ]]; then
-		trackpad_id="$f"
-		break
-	fi
-done
+trackpad_id=""
+
+if [ -f $trackid_file ]; then
+    trackpad_id="$(<$trackid_file)"
+fi
 
 if [ -z "$trackpad_id" ]; then
-	echo "ih rapaz, achei o 'track id' nao"
-	exit 3
+    for f in $( ls ${bus_path} ); do
+        if [[ "$f" =~ ^[0-9][-][0-9] ]]; then
+            trackpad_id="$f"
+            break
+        fi
+    done
+fi
+
+if [ -z "$trackpad_id" ]; then
+    echo "ih rapaz, achei o 'track id' nao"
+    exit 3
+fi
+
+if [ "$1" = "-" ]; then
+	echo "$trackpad_id" > "$trackid_file"
+elif [ -f $trackid_file ]; then
+	rm $trackid_file
 fi
 
 echo "$trackpad_id"| tee "${bus_path}/${track_status}"
